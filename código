@@ -1,0 +1,98 @@
+!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0c2a26" />
+  <meta property="og:title" content="Para ti" />
+  <meta property="og:description" content="Abre el sobre para leer la carta" />
+  <meta property="og:image" content="https://thriving-pasca-c20f6b.netlify.app/sobre.jpg" />
+  <meta property="og:type" content="website" />
+  <title>Para ti</title>
+  <style>
+    @font-face { font-family: "Petit Formal Script"; src: url("./para-ti.woff2") format("woff2"); font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; overflow-x: hidden; background: linear-gradient(#0c2a26, #17483c 65%, #2c6552) fixed; color: #fdf3de; font-family: "Petit Formal Script", Georgia, serif; }
+    .paisaje { position: fixed; inset: auto 0 0; width: 100%; height: 24vh; overflow: visible; }
+    #nieve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    .card { position: relative; z-index: 1; width: 100%; text-align: center; padding: 1.5rem 0.5rem 9vh; }
+    h1 { margin: 0; font-weight: 400; font-size: clamp(2.5rem, 8vw, 4.25rem); line-height: 1.3; }
+    .sobre { display: block; width: min(100%, 820px, 94vh); margin: 0 auto 0.75rem; border-radius: 16px; transition: transform 0.35s ease-out; }
+    .sobre img { display: block; width: 100%; height: auto; }
+    .sobre:hover { transform: translateY(-6px) rotate(-1deg); }
+    .boton { display: inline-block; padding: 0.85rem 1.75rem; background: #fdf3de; color: #8f1a23; font-size: 1.3rem; text-decoration: none; border-radius: 999px; box-shadow: 0 6px 18px rgb(3 16 12 / 0.4); }
+    .boton:hover { background: #fff; }
+    a:focus-visible { outline: 3px solid #e3bd6e; outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { .sobre { transition: none; } .sobre:hover { transform: none; } }
+  </style>
+</head>
+<body>
+  <svg class="paisaje" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><g id="abeto"><path d="M0-120L26-74H14L38-38H22L48 0H-48L-22-38H-38L-14-74H-26Z" fill="#0f3029" /><path d="M0-120L16-92Q6-98 0-90Q-6-98-16-92Z" fill="#e6efec" /></g></defs>
+    <path d="M0 130Q300 60 620 120T1200 90V240H0Z" fill="#8fb3a8" />
+    <use href="#abeto" x="90" y="135" /><use href="#abeto" transform="translate(190 128) scale(.7)" /><use href="#abeto" transform="translate(420 118) scale(.6)" /><use href="#abeto" transform="translate(500 128) scale(.85)" /><use href="#abeto" transform="translate(720 140) scale(.8)" /><use href="#abeto" transform="translate(990 125) scale(.75)" /><use href="#abeto" x="1090" y="130" />
+    <path d="M0 175Q260 110 560 165T1200 145V240H0Z" fill="#eef4f1" />
+  </svg>
+  <main class="card">
+    <h1>Para ti</h1>
+    <a class="sobre" href="./carta.pdf" aria-label="Abrir el sobre y leer la carta (PDF)"><img src="./sobre.webp" alt="" width="1200" height="800" /></a>
+    <a class="boton" href="./carta.pdf">Abrir carta (PDF)</a>
+  </main>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+  <script>
+    const lienzo = document.getElementById("nieve");
+    const ctx = lienzo.getContext("2d");
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+    let ancho, alto, copos = [], antes = 0, cuadro = 0;
+
+    function ajustar() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      ancho = innerWidth;
+      alto = innerHeight;
+      lienzo.width = ancho * dpr;
+      lienzo.height = alto * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const total = Math.min(180, Math.round((ancho * alto) / 5500));
+      while (copos.length < total) {
+        const z = Math.random();
+        copos.push({ x: Math.random(), y: Math.random(), r: 1 + z * z * 3.5, v: 22 + z * 50, f: Math.random() * 6.3, o: 0.4 + z * 0.5 });
+      }
+      copos.length = total;
+      pintar(0);
+    }
+
+    function pintar(t) {
+      ctx.clearRect(0, 0, ancho, alto);
+      ctx.fillStyle = "#fff";
+      for (const c of copos) {
+        ctx.globalAlpha = c.o;
+        ctx.beginPath();
+        ctx.arc(c.x * ancho + Math.sin(t / 1600 + c.f) * 14, c.y * (alto + 12) - 6, c.r, 0, 6.3);
+        ctx.fill();
+      }
+    }
+
+    function nevar(t) {
+      const dt = Math.min(t - antes, 60) / 1000;
+      antes = t;
+      for (const c of copos) {
+        c.y += (c.v * dt) / alto;
+        if (c.y > 1) { c.y = 0; c.x = Math.random(); }
+      }
+      pintar(t);
+      cuadro = requestAnimationFrame(nevar);
+    }
+
+    function arrancar() {
+      cancelAnimationFrame(cuadro);
+      if (!quieto.matches) cuadro = requestAnimationFrame(nevar);
+    }
+
+    addEventListener("resize", ajustar);
+    quieto.addEventListener("change", arrancar);
+    ajustar();
+    arrancar();
+  </script>
+</body>
+</html>
+<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b2b9916e7769b86f7c5d9f2" data-netlify-site-id="1764efe0-1379-42bb-969b-f15a109b7b7e" data-agent-runner-id="6b2b95fa8259f7e51e6040dc"></script>
